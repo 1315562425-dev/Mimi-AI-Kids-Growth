@@ -46,6 +46,16 @@ struct ArtworkCollectionView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        if let quote = item.childQuote, !quote.isEmpty {
+                            Text("孩子原话：「\(quote)」")
+                                .font(.caption)
+                                .foregroundStyle(MimiTheme.primary)
+                        }
+                        if let review = item.parentReview, !review.isEmpty {
+                            Text("家长评价：\(review)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .padding(.vertical, 4)
                 }
@@ -79,6 +89,8 @@ private struct AddArtworkSheet: View {
     @State private var artworkType = "绘画"
     @State private var title = ""
     @State private var descriptionText = ""
+    @State private var childQuote = ""
+    @State private var parentReview = ""
     @State private var ocrText = ""
     @State private var selectedItem: PhotosPickerItem?
     @State private var image: UIImage?
@@ -94,6 +106,8 @@ private struct AddArtworkSheet: View {
                 }
                 TextField("作品标题", text: $title)
                 TextField("说明", text: $descriptionText)
+                TextField("孩子自己的原话", text: $childQuote)
+                TextField("家长评价", text: $parentReview)
 
                 Section("作品图片与 OCR") {
                     PhotosPicker("选择作品照片", selection: $selectedItem, matching: .images)
@@ -146,6 +160,9 @@ private struct AddArtworkSheet: View {
                         art.artworkType = artworkType
                         art.title = trimmed
                         art.descriptionText = descriptionText.isEmpty ? nil : descriptionText
+                        art.childQuote = childQuote.isEmpty ? nil : childQuote
+                        art.parentReview = parentReview.isEmpty ? nil : parentReview
+                        art.ageLabel = child.formattedAge
                         art.ocrText = ocrText.isEmpty ? nil : ocrText
                         art.isOCRVerified = true
                         art.imageRelativePath = imagePath

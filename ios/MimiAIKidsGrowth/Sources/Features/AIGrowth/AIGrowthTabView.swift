@@ -21,6 +21,18 @@ struct AIGrowthTabView: View {
                         }
 
                         NavigationLink {
+                            AIReviewCenterView(child: child)
+                        } label: {
+                            Label("AI 待确认中心与补全提醒", systemImage: "checkmark.seal.fill")
+                        }
+
+                        NavigationLink {
+                            AIActivityPlannerView(child: child)
+                        } label: {
+                            Label("AI 亲子活动管家", systemImage: "figure.2.and.child.holdinghands")
+                        }
+
+                        NavigationLink {
                             AIMemorySearchView(child: child)
                         } label: {
                             Label("AI 成长记忆自然语言检索", systemImage: "magnifyingglass")

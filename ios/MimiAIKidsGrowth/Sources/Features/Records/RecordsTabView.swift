@@ -64,6 +64,12 @@ struct RecordsTabView: View {
                             } label: {
                                 Label("生活习惯", systemImage: "checkmark.seal.fill")
                             }
+
+                            NavigationLink {
+                                GrowthDiaryView(child: child)
+                            } label: {
+                                Label("成长日记", systemImage: "note.text")
+                            }
                         }
                     }
                 } else {

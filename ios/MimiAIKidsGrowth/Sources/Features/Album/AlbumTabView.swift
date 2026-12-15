@@ -58,6 +58,18 @@ struct AlbumTabView: View {
                             } label: {
                                 Label("统一成长时间轴", systemImage: "clock.arrow.circlepath")
                             }
+
+                            NavigationLink {
+                                FamilyStoryMuseumView(child: child)
+                            } label: {
+                                Label("家庭故事博物馆", systemImage: "house.and.flag.fill")
+                            }
+
+                            NavigationLink {
+                                DocumentaryBuilderView(child: child)
+                            } label: {
+                                Label("成长纪录片工坊", systemImage: "film.stack.fill")
+                            }
                         }
                     }
                 } else {

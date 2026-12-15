@@ -5,6 +5,10 @@ struct MimiAIKidsGrowthApp: App {
     private let persistenceController = PersistenceController.shared
     @StateObject private var appState = AppState(persistence: PersistenceController.shared)
 
+    init() {
+        AIMemoryGapService.registerBackgroundTasks()
+    }
+
     var body: some Scene {
         WindowGroup {
             MainTabView()

@@ -50,5 +50,9 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.mimikids.MimiAIKidsGrowth.aiRefresh</string>
+	</array>
 </dict>
 </plist>
