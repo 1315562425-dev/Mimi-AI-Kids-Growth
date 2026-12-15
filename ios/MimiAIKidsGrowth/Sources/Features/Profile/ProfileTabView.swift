@@ -77,6 +77,9 @@ struct ProfileTabView: View {
                     Button("新建宝贝档案") {
                         showNewChild = true
                     }
+                    NavigationLink("数据备份与恢复") {
+                        BackupAndDataView()
+                    }
                     NavigationLink("基础设置与隐私") {
                         SettingsView()
                     }

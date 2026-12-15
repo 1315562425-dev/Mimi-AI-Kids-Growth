@@ -48,7 +48,10 @@ struct SettingsView: View {
             }
 
             Section("数据备份与导出") {
-                Text("支持加密本地备份、文件 App 导出与恢复校验。")
+                NavigationLink("加密备份、导出与恢复") {
+                    BackupAndDataView()
+                }
+                Text("支持 AES-GCM 加密本地备份、文件 App 导出、SHA-256 校验与恢复预览。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
