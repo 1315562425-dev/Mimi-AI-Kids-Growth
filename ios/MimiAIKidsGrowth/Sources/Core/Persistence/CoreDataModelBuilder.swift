@@ -3,7 +3,7 @@ import Foundation
 
 /// 编程式构建完整 32 实体 Core Data 模型，支持版本迁移与单元测试隔离
 enum CoreDataModelBuilder {
-    static let currentSchemaVersion: Int32 = 1
+    static let currentSchemaVersion: Int32 = 2
 
     static func buildModel() -> NSManagedObjectModel {
         let model = NSManagedObjectModel()
@@ -193,7 +193,10 @@ enum CoreDataModelBuilder {
             attr("descriptionText", .stringAttributeType, optional: true),
             attr("ocrText", .stringAttributeType, optional: true),
             attr("isOCRVerified", .booleanAttributeType, defaultValue: false),
-            attr("imageRelativePath", .stringAttributeType, optional: true)
+            attr("imageRelativePath", .stringAttributeType, optional: true),
+            attr("childQuote", .stringAttributeType, optional: true),
+            attr("parentReview", .stringAttributeType, optional: true),
+            attr("ageLabel", .stringAttributeType, optional: true)
         ])
 
         // 15. TravelRecord
@@ -319,7 +322,9 @@ enum CoreDataModelBuilder {
             attr("targetAgeYears", .integer32AttributeType, defaultValue: 18),
             attr("unlockDate", .dateAttributeType, defaultValue: Date()),
             attr("isPrivate", .booleanAttributeType, defaultValue: false),
-            attr("isUnlocked", .booleanAttributeType, defaultValue: false)
+            attr("isUnlocked", .booleanAttributeType, defaultValue: false),
+            attr("readReflection", .stringAttributeType, optional: true),
+            attr("childWish", .stringAttributeType, optional: true)
         ])
 
         // 26. FamilyMemory
@@ -400,6 +405,97 @@ enum CoreDataModelBuilder {
             attr("estimatedAICostRMB", .doubleAttributeType, defaultValue: 0.0)
         ])
 
+        // 33. PhotoMetadata (2.0)
+        let photoMetadata = makeEntity("PhotoMetadata", className: NSStringFromClass(PhotoMetadata.self), attributes: [
+            attr("mediaAssetId", .UUIDAttributeType, optional: true),
+            attr("capturedAt", .dateAttributeType, optional: true),
+            attr("cameraModel", .stringAttributeType, optional: true),
+            attr("pixelWidth", .integer32AttributeType, defaultValue: 0),
+            attr("pixelHeight", .integer32AttributeType, defaultValue: 0)
+        ])
+
+        // 34. VideoMetadata (2.0)
+        let videoMetadata = makeEntity("VideoMetadata", className: NSStringFromClass(VideoMetadata.self), attributes: [
+            attr("mediaAssetId", .UUIDAttributeType, optional: true),
+            attr("durationSeconds", .doubleAttributeType, defaultValue: 0.0),
+            attr("resolution", .stringAttributeType, optional: true),
+            attr("hasAudioTrack", .booleanAttributeType, defaultValue: true)
+        ])
+
+        // 35. MediaTag (2.0)
+        let mediaTag = makeEntity("MediaTag", className: NSStringFromClass(MediaTag.self), attributes: [
+            attr("childId", .UUIDAttributeType, optional: true),
+            attr("tagName", .stringAttributeType, defaultValue: ""),
+            attr("tagCategory", .stringAttributeType, defaultValue: "通用")
+        ])
+
+        // 36. MediaRelationship (2.0)
+        let mediaRelationship = makeEntity("MediaRelationship", className: NSStringFromClass(MediaRelationship.self), attributes: [
+            attr("mediaAssetId", .UUIDAttributeType, optional: true),
+            attr("targetEntity", .stringAttributeType, defaultValue: ""),
+            attr("targetRecordId", .UUIDAttributeType, optional: true)
+        ])
+
+        // 37. AIReviewItem (2.0 待确认中心)
+        let aiReviewItem = makeEntity("AIReviewItem", className: NSStringFromClass(AIReviewItem.self), attributes: [
+            attr("childId", .UUIDAttributeType, optional: true),
+            attr("sourceEntity", .stringAttributeType, defaultValue: ""),
+            attr("sourceRecordId", .UUIDAttributeType, optional: true),
+            attr("rawContent", .stringAttributeType, defaultValue: ""),
+            attr("suggestedTitle", .stringAttributeType, defaultValue: ""),
+            attr("suggestedCategory", .stringAttributeType, defaultValue: ""),
+            attr("suggestedTags", .stringAttributeType, optional: true),
+            attr("relatedRecordHint", .stringAttributeType, optional: true),
+            attr("confidenceScore", .doubleAttributeType, defaultValue: 0.8),
+            attr("reasoning", .stringAttributeType, optional: true),
+            attr("reviewStatus", .stringAttributeType, defaultValue: "待确认")
+        ])
+
+        // 38. AIUsageRecord (2.0)
+        let aiUsageRecord = makeEntity("AIUsageRecord", className: NSStringFromClass(AIUsageRecord.self), attributes: [
+            attr("provider", .stringAttributeType, defaultValue: "deepseek"),
+            attr("modelName", .stringAttributeType, defaultValue: "deepseek-chat"),
+            attr("featureName", .stringAttributeType, defaultValue: ""),
+            attr("promptTokens", .integer32AttributeType, defaultValue: 0),
+            attr("completionTokens", .integer32AttributeType, defaultValue: 0),
+            attr("estimatedCostRMB", .doubleAttributeType, defaultValue: 0.0)
+        ])
+
+        // 39. MemoryIndex (2.0)
+        let memoryIndex = makeEntity("MemoryIndex", className: NSStringFromClass(MemoryIndex.self), attributes: [
+            attr("childId", .UUIDAttributeType, optional: true),
+            attr("targetEntity", .stringAttributeType, defaultValue: ""),
+            attr("targetRecordId", .UUIDAttributeType, optional: true),
+            attr("ageYears", .integer32AttributeType, defaultValue: 0),
+            attr("keywords", .stringAttributeType, defaultValue: ""),
+            attr("summaryText", .stringAttributeType, defaultValue: "")
+        ])
+
+        // 40. RecycleBinRecord (2.0)
+        let recycleBinRecord = makeEntity("RecycleBinRecord", className: NSStringFromClass(RecycleBinRecord.self), attributes: [
+            attr("childId", .UUIDAttributeType, optional: true),
+            attr("targetEntity", .stringAttributeType, defaultValue: ""),
+            attr("targetRecordId", .UUIDAttributeType, optional: true),
+            attr("displayTitle", .stringAttributeType, defaultValue: "")
+        ])
+
+        // 41. ExportRecord (2.0)
+        let exportRecord = makeEntity("ExportRecord", className: NSStringFromClass(ExportRecord.self), attributes: [
+            attr("childId", .UUIDAttributeType, optional: true),
+            attr("exportFormat", .stringAttributeType, defaultValue: "JSON"),
+            attr("fileName", .stringAttributeType, defaultValue: ""),
+            attr("fileRelativePath", .stringAttributeType, defaultValue: ""),
+            attr("totalItems", .integer32AttributeType, defaultValue: 0)
+        ])
+
+        // 42. SyncMetadata (2.0 预留多设备同步)
+        let syncMetadata = makeEntity("SyncMetadata", className: NSStringFromClass(SyncMetadata.self), attributes: [
+            attr("deviceIdentifier", .stringAttributeType, defaultValue: ""),
+            attr("syncState", .stringAttributeType, defaultValue: "仅本地"),
+            attr("lastSyncAt", .dateAttributeType, optional: true),
+            attr("pendingConflictCount", .integer32AttributeType, defaultValue: 0)
+        ])
+
         model.entities = [
             childProfile, growthMeasurement, healthRecord, medicationRecord, vaccinationRecord,
             learningRecord, lifeEvent, milestoneRecord, emotionObservation, growthDiary,
@@ -407,7 +503,9 @@ enum CoreDataModelBuilder {
             skillRecord, habitRecord, interviewRecord, familyMember, familyRelationship,
             aiReport, aiTask, aiConversation, reminderRecord, timeCapsule,
             familyMemory, storyBook, searchIndex, dataSource, backupRecord,
-            auditLog, appSettings
+            auditLog, appSettings,
+            photoMetadata, videoMetadata, mediaTag, mediaRelationship, aiReviewItem,
+            aiUsageRecord, memoryIndex, recycleBinRecord, exportRecord, syncMetadata
         ]
 
         return model

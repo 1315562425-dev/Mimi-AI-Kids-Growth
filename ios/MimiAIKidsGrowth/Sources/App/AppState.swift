@@ -42,6 +42,12 @@ enum HomeCardType: String, CaseIterable, Codable, Identifiable {
     case monthlySummary = "monthlySummary"
     case aiReminder = "aiReminder"
     case anniversaries = "anniversaries"
+    case pendingAITasks = "pendingAITasks"
+    case latestTravel = "latestTravel"
+    case timeCapsuleCountdown = "timeCapsuleCountdown"
+    case aiTodaySummary = "aiTodaySummary"
+    case weeklyActivitySuggestion = "weeklyActivitySuggestion"
+    case unorganizedReminder = "unorganizedReminder"
 
     var id: String { rawValue }
 
@@ -57,6 +63,12 @@ enum HomeCardType: String, CaseIterable, Codable, Identifiable {
         case .monthlySummary: return "本月成长摘要"
         case .aiReminder: return "AI 成长提醒"
         case .anniversaries: return "生日与纪念日"
+        case .pendingAITasks: return "待确认 AI 整理任务"
+        case .latestTravel: return "最近一次家庭旅行"
+        case .timeCapsuleCountdown: return "时间胶囊倒计时"
+        case .aiTodaySummary: return "AI 今日成长摘要"
+        case .weeklyActivitySuggestion: return "本周家庭活动建议"
+        case .unorganizedReminder: return "未整理资料提醒"
         }
     }
 }
@@ -86,6 +98,7 @@ final class AppState: ObservableObject {
     }
 
     func loadInitialState() {
+        _ = DataMigrationService.performCompatibleMigrationIfNeeded(context: persistence.viewContext)
         let settings = persistence.ensureAppSettings()
         appearanceMode = settings.appearanceMode
 

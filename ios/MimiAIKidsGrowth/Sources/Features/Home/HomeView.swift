@@ -137,6 +137,30 @@ struct HomeView: View {
             }
         case .anniversaries:
             AnniversariesCard(child: child)
+        case .pendingAITasks:
+            PendingAITasksCard(child: child, context: viewContext) {
+                appState.selectedTab = .aiGrowth
+            }
+        case .latestTravel:
+            LatestTravelCard(child: child, context: viewContext) {
+                appState.selectedTab = .album
+            }
+        case .timeCapsuleCountdown:
+            TimeCapsuleCountdownCard(child: child, context: viewContext) {
+                appState.selectedTab = .profile
+            }
+        case .aiTodaySummary:
+            AITodaySummaryCard(child: child, context: viewContext) {
+                appState.selectedTab = .aiGrowth
+            }
+        case .weeklyActivitySuggestion:
+            WeeklyActivitySuggestionCard(child: child, context: viewContext) {
+                appState.selectedTab = .aiGrowth
+            }
+        case .unorganizedReminder:
+            UnorganizedReminderCard(child: child, context: viewContext) {
+                appState.selectedTab = .album
+            }
         }
     }
 }
@@ -550,6 +574,174 @@ private struct AnniversariesCard: View {
                 Text("\(child.daysUntilNextBirthday) 天")
                     .font(.headline)
                     .foregroundStyle(MimiTheme.primary)
+            }
+        }
+        .mimiCard()
+    }
+}
+
+private struct PendingAITasksCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenAI: () -> Void
+
+    var body: some View {
+        let req = NSFetchRequest<NSFetchRequestResult>(entityName: "AIReviewItem")
+        let _ = req.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND reviewStatus == '待确认'", child.id as CVarArg)
+        let pendingReviews = (try? context.count(for: req)) ?? 0
+
+        let taskReq = NSFetchRequest<NSFetchRequestResult>(entityName: "AITask")
+        let _ = taskReq.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND isConfirmedByParent == NO", child.id as CVarArg)
+        let pendingTasks = (try? context.count(for: taskReq)) ?? 0
+        let total = pendingReviews + pendingTasks
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "待确认 AI 整理任务", icon: "checkmark.seal", tint: MimiTheme.accentGold, trailingText: "去确认", onTrailingTap: onOpenAI)
+            Text(total > 0 ? "有 \(total) 条 AI 整理建议等待家长确认后写入档案。" : "当前没有待确认的 AI 整理任务。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .mimiCard()
+    }
+}
+
+private struct LatestTravelCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenAlbum: () -> Void
+
+    var body: some View {
+        let req = NSFetchRequest<TravelRecord>(entityName: "TravelRecord")
+        let _ = req.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO", child.id as CVarArg)
+        let _ = req.sortDescriptors = [NSSortDescriptor(key: "eventDate", ascending: false)]
+        let _ = req.fetchLimit = 1
+        let latest = (try? context.fetch(req))?.first
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "最近一次家庭旅行", icon: "airplane.departure", tint: MimiTheme.softBlue, trailingText: "足迹地图", onTrailingTap: onOpenAlbum)
+            if let latest {
+                Text("\(latest.tripTitle) · \(latest.city)\(latest.spotName.isEmpty ? "" : "(\(latest.spotName))")")
+                    .font(.subheadline.weight(.medium))
+                Text(latest.eventDate.formatted(date: .abbreviated, time: .omitted))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("暂无家庭旅行记录，可在「成长相册 -> 人生足迹地图」添加。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .mimiCard()
+    }
+}
+
+private struct TimeCapsuleCountdownCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenProfile: () -> Void
+
+    var body: some View {
+        let req = NSFetchRequest<TimeCapsule>(entityName: "TimeCapsule")
+        let _ = req.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO", child.id as CVarArg)
+        let _ = req.sortDescriptors = [NSSortDescriptor(key: "unlockDate", ascending: true)]
+        let capsules = (try? context.fetch(req)) ?? []
+        let nextCap = capsules.first(where: { $0.unlockDate > Date() }) ?? capsules.first
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "时间胶囊倒计时", icon: "hourglass", tint: MimiTheme.softPurple, trailingText: "查看信箱", onTrailingTap: onOpenProfile)
+            if let nextCap {
+                let days = max(0, Calendar.current.dateComponents([.day], from: Date(), to: nextCap.unlockDate).day ?? 0)
+                Text("「\(nextCap.title)」(\(nextCap.targetAgeYears)岁开启)")
+                    .font(.subheadline.weight(.medium))
+                Text(days == 0 ? "已到开启日期，可前往阅读" : "距离开启还有 \(days) 天")
+                    .font(.caption)
+                    .foregroundStyle(MimiTheme.softPurple)
+            } else {
+                Text("还没有封存的时间胶囊，给未来的孩子写一封信吧。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .mimiCard()
+    }
+}
+
+private struct AITodaySummaryCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenAI: () -> Void
+
+    var body: some View {
+        let todayStart = Calendar.current.startOfDay(for: Date())
+        let diaryReq = NSFetchRequest<NSFetchRequestResult>(entityName: "GrowthDiary")
+        let _ = diaryReq.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND eventDate >= %@", child.id as CVarArg, todayStart as NSDate)
+        let todayDiaries = (try? context.count(for: diaryReq)) ?? 0
+
+        let mediaReq = NSFetchRequest<NSFetchRequestResult>(entityName: "MediaAsset")
+        let _ = mediaReq.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND eventDate >= %@", child.id as CVarArg, todayStart as NSDate)
+        let todayMedia = (try? context.count(for: mediaReq)) ?? 0
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "AI 今日成长摘要", icon: "sparkles.rectangle.stack", tint: MimiTheme.primary, trailingText: "AI 问答", onTrailingTap: onOpenAI)
+            Text("今日已真实记录 \(todayDiaries) 篇成长日记、\(todayMedia) 份影像资料。随时可向 AI 询问宝宝过往经历。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .mimiCard()
+    }
+}
+
+private struct WeeklyActivitySuggestionCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenAI: () -> Void
+
+    var body: some View {
+        let req = NSFetchRequest<ReminderRecord>(entityName: "ReminderRecord")
+        let _ = req.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND reminderType == '亲子活动' AND isCompleted == NO", child.id as CVarArg)
+        let _ = req.sortDescriptors = [NSSortDescriptor(key: "dueDate", ascending: true)]
+        let _ = req.fetchLimit = 1
+        let planned = (try? context.fetch(req))?.first
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "本周家庭活动建议", icon: "figure.2.and.child.holdinghands", tint: MimiTheme.secondary, trailingText: "活动管家", onTrailingTap: onOpenAI)
+            if let planned {
+                Text("已加入计划：\(planned.title)")
+                    .font(.subheadline.weight(.medium))
+            } else {
+                Text("点击「活动管家」结合宝宝当前月龄（\(child.ageInMonthsNow)个月）生成适龄周末亲子活动。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .mimiCard()
+    }
+}
+
+private struct UnorganizedReminderCard: View {
+    let child: ChildProfile
+    let context: NSManagedObjectContext
+    let onOpenAlbum: () -> Void
+
+    var body: some View {
+        let photoReq = NSFetchRequest<NSFetchRequestResult>(entityName: "MediaAsset")
+        let _ = photoReq.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND (caption == nil OR caption == '')", child.id as CVarArg)
+        let uncaptionedPhotos = (try? context.count(for: photoReq)) ?? 0
+
+        let voiceReq = NSFetchRequest<NSFetchRequestResult>(entityName: "VoiceRecord")
+        let _ = voiceReq.predicate = NSPredicate(format: "childId == %@ AND isDeletedFlag == NO AND (transcript == nil OR transcript == '')", child.id as CVarArg)
+        let untranscribedVoices = (try? context.count(for: voiceReq)) ?? 0
+
+        VStack(alignment: .leading, spacing: 8) {
+            MimiSectionHeader(title: "未整理资料提醒", icon: "tray.full", tint: MimiTheme.accentGold, trailingText: "去整理", onTrailingTap: onOpenAlbum)
+            if uncaptionedPhotos == 0 && untranscribedVoices == 0 {
+                Text("太棒了，当前所有照片与录音都已有说明或转写！")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("温和提醒：有 \(uncaptionedPhotos) 张照片尚未写说明、\(untranscribedVoices) 段录音尚未转写文字，有空时可以慢慢补充。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
         }
         .mimiCard()

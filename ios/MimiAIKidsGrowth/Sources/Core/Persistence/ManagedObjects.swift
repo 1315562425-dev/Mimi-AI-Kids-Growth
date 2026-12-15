@@ -341,6 +341,9 @@ public final class ArtworkRecord: NSManagedObject, Identifiable {
     @NSManaged public var ocrText: String?
     @NSManaged public var isOCRVerified: Bool
     @NSManaged public var imageRelativePath: String?
+    @NSManaged public var childQuote: String?
+    @NSManaged public var parentReview: String?
+    @NSManaged public var ageLabel: String?
 }
 
 // MARK: - 15. TravelRecord
@@ -588,6 +591,8 @@ public final class TimeCapsule: NSManagedObject, Identifiable {
     @NSManaged public var unlockDate: Date
     @NSManaged public var isPrivate: Bool
     @NSManaged public var isUnlocked: Bool
+    @NSManaged public var readReflection: String?
+    @NSManaged public var childWish: String?
 }
 
 // MARK: - 26. FamilyMemory
@@ -743,4 +748,205 @@ public final class AppSettings: NSManagedObject, Identifiable {
     @NSManaged public var activeMemberId: UUID?
     @NSManaged public var totalAITokensUsed: Int64
     @NSManaged public var estimatedAICostRMB: Double
+}
+
+// MARK: - 33. PhotoMetadata (2.0)
+@objc(PhotoMetadata)
+public final class PhotoMetadata: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var mediaAssetId: UUID?
+    @NSManaged public var capturedAt: Date?
+    @NSManaged public var cameraModel: String?
+    @NSManaged public var pixelWidth: Int32
+    @NSManaged public var pixelHeight: Int32
+}
+
+// MARK: - 34. VideoMetadata (2.0)
+@objc(VideoMetadata)
+public final class VideoMetadata: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var mediaAssetId: UUID?
+    @NSManaged public var durationSeconds: Double
+    @NSManaged public var resolution: String?
+    @NSManaged public var hasAudioTrack: Bool
+}
+
+// MARK: - 35. MediaTag (2.0)
+@objc(MediaTag)
+public final class MediaTag: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var childId: UUID?
+    @NSManaged public var tagName: String
+    @NSManaged public var tagCategory: String
+}
+
+// MARK: - 36. MediaRelationship (2.0)
+@objc(MediaRelationship)
+public final class MediaRelationship: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var mediaAssetId: UUID?
+    @NSManaged public var targetEntity: String
+    @NSManaged public var targetRecordId: UUID?
+}
+
+// MARK: - 37. AIReviewItem (2.0)
+@objc(AIReviewItem)
+public final class AIReviewItem: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var childId: UUID?
+    @NSManaged public var sourceEntity: String
+    @NSManaged public var sourceRecordId: UUID?
+    @NSManaged public var rawContent: String
+    @NSManaged public var suggestedTitle: String
+    @NSManaged public var suggestedCategory: String
+    @NSManaged public var suggestedTags: String?
+    @NSManaged public var relatedRecordHint: String?
+    @NSManaged public var confidenceScore: Double
+    @NSManaged public var reasoning: String?
+    @NSManaged public var reviewStatus: String
+}
+
+// MARK: - 38. AIUsageRecord (2.0)
+@objc(AIUsageRecord)
+public final class AIUsageRecord: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var provider: String
+    @NSManaged public var modelName: String
+    @NSManaged public var featureName: String
+    @NSManaged public var promptTokens: Int32
+    @NSManaged public var completionTokens: Int32
+    @NSManaged public var estimatedCostRMB: Double
+}
+
+// MARK: - 39. MemoryIndex (2.0)
+@objc(MemoryIndex)
+public final class MemoryIndex: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var childId: UUID?
+    @NSManaged public var targetEntity: String
+    @NSManaged public var targetRecordId: UUID?
+    @NSManaged public var ageYears: Int32
+    @NSManaged public var keywords: String
+    @NSManaged public var summaryText: String
+}
+
+// MARK: - 40. RecycleBinRecord (2.0)
+@objc(RecycleBinRecord)
+public final class RecycleBinRecord: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var childId: UUID?
+    @NSManaged public var targetEntity: String
+    @NSManaged public var targetRecordId: UUID?
+    @NSManaged public var displayTitle: String
+}
+
+// MARK: - 41. ExportRecord (2.0)
+@objc(ExportRecord)
+public final class ExportRecord: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var childId: UUID?
+    @NSManaged public var exportFormat: String
+    @NSManaged public var fileName: String
+    @NSManaged public var fileRelativePath: String
+    @NSManaged public var totalItems: Int32
+}
+
+// MARK: - 42. SyncMetadata (2.0)
+@objc(SyncMetadata)
+public final class SyncMetadata: NSManagedObject, Identifiable {
+    @NSManaged public var id: UUID
+    @NSManaged public var createdAt: Date
+    @NSManaged public var updatedAt: Date
+    @NSManaged public var eventDate: Date
+    @NSManaged public var dataSource: String
+    @NSManaged public var attachmentIDsJSON: String?
+    @NSManaged public var isDeletedFlag: Bool
+    @NSManaged public var deletedAt: Date?
+    @NSManaged public var schemaVersion: Int32
+
+    @NSManaged public var deviceIdentifier: String
+    @NSManaged public var syncState: String
+    @NSManaged public var lastSyncAt: Date?
+    @NSManaged public var pendingConflictCount: Int32
 }
