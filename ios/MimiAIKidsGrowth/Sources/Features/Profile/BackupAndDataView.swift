@@ -13,6 +13,8 @@ struct BackupAndDataView: View {
     @State private var pendingImportURL: URL?
     @State private var previewResult: (preview: BackupPreviewInfo, payload: BackupPayload)?
     @State private var showRestoreConfirm = false
+    @State private var exportedGenericURL: URL?
+    @State private var integrityReport: IntegrityCheckReport?
 
     @FetchRequest(
         entity: BackupRecord.entity(),
@@ -29,6 +31,9 @@ struct BackupAndDataView: View {
         List {
             Section("创建本地加密备份") {
                 SecureField("加密口令（留空则生成未加密备份）", text: $passphrase)
+                Text("重要提示：请妥善抄写并保存加密恢复口令（勿仅存于本机）。遗失口令将无法解密恢复加密备份。")
+                    .font(.caption)
+                    .foregroundStyle(MimiTheme.accentGold)
                 Button("立即生成真实备份文件") {
                     do {
                         let result = try BackupService.createBackup(
@@ -78,6 +83,56 @@ struct BackupAndDataView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                    }
+                }
+            }
+
+            Section("通用长期可读导出 (JSON / CSV)") {
+                if let child = appState.activeChild {
+                    HStack {
+                        Button("导出 JSON 档案") {
+                            exportedGenericURL = try? ExportService.exportChildArchiveJSON(child: child, context: viewContext)
+                        }
+                        .buttonStyle(.bordered)
+
+                        Button("导出 CSV 表格") {
+                            exportedGenericURL = try? ExportService.exportChildRecordsCSV(child: child, context: viewContext)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    if let exportedGenericURL {
+                        ShareLink(item: exportedGenericURL) {
+                            Label("分享 / 保存导出文件", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                } else {
+                    Text("请先在首页选择或创建宝宝档案").foregroundStyle(.secondary)
+                }
+            }
+
+            Section("数据完整性检查") {
+                Button("执行完整性体检") {
+                    integrityReport = DataIntegrityService.runFullCheck(context: viewContext)
+                }
+                .buttonStyle(.bordered)
+
+                if let report = integrityReport {
+                    Text("数据版本：v\(report.schemaVersion) · 已检媒体：\(report.totalMediaChecked) 项 · 问题数：\(report.issues.count)")
+                        .font(.caption)
+                        .foregroundStyle(report.isHealthy ? MimiTheme.secondary : MimiTheme.primary)
+                    ForEach(report.issues) { issue in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(issue.category).font(.caption.bold())
+                            Text(issue.description).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    if report.issues.contains(where: \.canAutoRepair) {
+                        Button("安全修复缺失缩略图引用") {
+                            let fixed = DataIntegrityService.repairMissingThumbnails(context: viewContext)
+                            integrityReport = DataIntegrityService.runFullCheck(context: viewContext)
+                            appState.showToast("已安全修复 \(fixed) 项缩略图引用")
+                        }
+                        .font(.caption)
                     }
                 }
             }

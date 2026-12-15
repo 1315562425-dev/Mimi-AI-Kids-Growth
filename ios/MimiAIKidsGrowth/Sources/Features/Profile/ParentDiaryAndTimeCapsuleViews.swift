@@ -214,21 +214,64 @@ struct TimeCapsuleView: View {
             AddTimeCapsuleSheet(child: child, activeMember: activeMember)
         }
         .sheet(item: $previewCapsule) { cap in
-            NavigationStack {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(cap.title).font(.title2.bold())
-                        Text("写信人：\(cap.authorRole) · 目标年龄：\(cap.targetAgeYears) 岁 · 解锁日期：\(cap.unlockDate.formatted(date: .abbreviated, time: .omitted))")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Divider()
-                        Text(cap.letterContent)
-                            .font(.body)
-                    }
-                    .padding()
+            TimeCapsuleDetailSheet(capsule: cap)
+        }
+        .onAppear {
+            // 2.0：每次打开页面主动检查到期状态，不依赖手机系统通知
+            let now = Date()
+            var changed = false
+            for cap in capsules where !cap.isUnlocked && cap.unlockDate <= now {
+                cap.isUnlocked = true
+                cap.updatedAt = now
+                changed = true
+            }
+            if changed {
+                try? PersistenceController.shared.save(context: viewContext)
+            }
+        }
+    }
+}
+
+private struct TimeCapsuleDetailSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.managedObjectContext) private var viewContext
+    @ObservedObject var capsule: TimeCapsule
+    @State private var reflection = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("信件信息") {
+                    Text(capsule.title).font(.title3.bold())
+                    Text("写信人：\(capsule.authorRole) · 目标年龄：\(capsule.targetAgeYears) 岁")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("解锁状态：\(capsule.isUnlocked ? "已到期开启" : "未到期（\(capsule.unlockDate.formatted(date: .abbreviated, time: .omitted))）")")
+                        .font(.caption)
+                        .foregroundStyle(capsule.isUnlocked ? MimiTheme.secondary : MimiTheme.accentGold)
                 }
-                .navigationTitle("胶囊预览")
-                .navigationBarTitleDisplayMode(.inline)
+                Section("信件正文") {
+                    Text(capsule.letterContent)
+                        .font(.body)
+                }
+                if capsule.isUnlocked {
+                    Section("开启后的纪念感悟") {
+                        TextEditor(text: $reflection).frame(minHeight: 80)
+                        Button("保存阅读纪念") {
+                            capsule.readReflection = reflection.isEmpty ? nil : reflection
+                            capsule.updatedAt = Date()
+                            try? PersistenceController.shared.save(context: viewContext)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle("时间胶囊")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+            }
+            .onAppear {
+                reflection = capsule.readReflection ?? ""
             }
         }
     }

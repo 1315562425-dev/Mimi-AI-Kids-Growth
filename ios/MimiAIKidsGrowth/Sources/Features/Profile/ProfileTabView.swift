@@ -70,6 +70,18 @@ struct ProfileTabView: View {
                         } label: {
                             Label("家庭年度记忆册与十八岁纪念", systemImage: "books.vertical.fill")
                         }
+
+                        NavigationLink {
+                            FutureSelfView(child: child)
+                        } label: {
+                            Label("给未来的自己", systemImage: "person.wave.2.fill")
+                        }
+
+                        NavigationLink {
+                            BirthdayCeremonyView(child: child)
+                        } label: {
+                            Label("生日成长仪式", systemImage: "birthday.cake.fill")
+                        }
                     }
                 }
 
