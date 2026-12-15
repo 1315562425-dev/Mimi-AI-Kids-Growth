@@ -39,15 +39,44 @@ struct ProfileTabView: View {
                             showEditChild = true
                         }
                     }
-                }
 
-                Section("家庭与未来纪念") {
-                    Button("新建宝贝档案") {
-                        showNewChild = true
+                    Section("家庭共享与未来纪念") {
+                        NavigationLink {
+                            FamilyManagementView()
+                        } label: {
+                            Label("家庭成员与权限管理", systemImage: "person.3.fill")
+                        }
+
+                        NavigationLink {
+                            FamilyRelationshipsView(child: child)
+                        } label: {
+                            Label("家庭人物关系档案", systemImage: "figure.2.and.child.holdinghands")
+                        }
+
+                        NavigationLink {
+                            ParentDiaryView(child: child)
+                        } label: {
+                            Label("父母私人日记", systemImage: "lock.doc.fill")
+                        }
+
+                        NavigationLink {
+                            TimeCapsuleView(child: child)
+                        } label: {
+                            Label("未来时间胶囊", systemImage: "hourglass")
+                        }
+
+                        NavigationLink {
+                            MemorialBooksView(child: child)
+                        } label: {
+                            Label("家庭年度记忆册与十八岁纪念", systemImage: "books.vertical.fill")
+                        }
                     }
                 }
 
-                Section("系统设置") {
+                Section("档案与系统设置") {
+                    Button("新建宝贝档案") {
+                        showNewChild = true
+                    }
                     NavigationLink("基础设置与隐私") {
                         SettingsView()
                     }
