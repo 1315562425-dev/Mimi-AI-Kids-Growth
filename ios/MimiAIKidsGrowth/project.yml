@@ -1,0 +1,68 @@
+name: MimiAIKidsGrowth
+options:
+  bundleIdPrefix: com.mimikids
+  deploymentTarget:
+    iOS: "16.6"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.6"
+    TARGETED_DEVICE_FAMILY: "1"
+    SUPPORTS_MACCATALYST: "NO"
+    ENABLE_BITCODE: "NO"
+
+targets:
+  MimiAIKidsGrowth:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.6"
+    sources:
+      - path: Sources
+    resources:
+      - path: Resources/Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mimikids.MimiAIKidsGrowth
+        PRODUCT_NAME: MimiAIKidsGrowth
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Resources/MimiAIKidsGrowth.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Manual
+
+  MimiAIKidsGrowthTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.6"
+    sources:
+      - path: Tests
+    dependencies:
+      - target: MimiAIKidsGrowth
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mimikids.MimiAIKidsGrowthTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MimiAIKidsGrowth.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MimiAIKidsGrowth"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_STYLE: Manual
+
+schemes:
+  MimiAIKidsGrowth:
+    build:
+      targets:
+        MimiAIKidsGrowth: all
+        MimiAIKidsGrowthTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MimiAIKidsGrowthTests
+    archive:
+      config: Release

@@ -1,0 +1,94 @@
+name: Build and Test iOS App (Mimi AI Kids Growth)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode and iOS SDK versions
+        run: |
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: ios/MimiAIKidsGrowth
+        run: xcodegen generate
+
+      - name: Run Unit Tests on iOS Simulator
+        working-directory: ios/MimiAIKidsGrowth
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -E "iPhone (16|15|14)" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          if [ -z "$DEST" ]; then
+            DEST=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          fi
+          echo "Using Simulator ID: $DEST"
+          xcodebuild test \
+            -project MimiAIKidsGrowth.xcodeproj \
+            -scheme MimiAIKidsGrowth \
+            -destination "platform=iOS Simulator,id=$DEST" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build Unsigned Release Archive (iphoneos / arm64)
+        working-directory: ios/MimiAIKidsGrowth
+        run: |
+          xcodebuild \
+            -project MimiAIKidsGrowth.xcodeproj \
+            -scheme MimiAIKidsGrowth \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -archivePath build/MimiAIKidsGrowth.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY=""
+
+      - name: Package Ad-Hoc Signed IPA
+        working-directory: ios/MimiAIKidsGrowth
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/MimiAIKidsGrowth.xcarchive/Products/Applications/MimiAIKidsGrowth.app build/ipa/Payload/
+          APP_DIR="build/ipa/Payload/MimiAIKidsGrowth.app"
+          tr -d '\r' < Resources/MimiAIKidsGrowth.entitlements > build/clean.entitlements
+          plutil -lint build/clean.entitlements
+          codesign --force --sign - --entitlements "$PWD/build/clean.entitlements" --timestamp=none "$APP_DIR"
+          (cd build/ipa && zip -r ../MimiAIKidsGrowth-AdHoc.ipa Payload)
+
+      - name: Verify IPA Structure & Info.plist
+        working-directory: ios/MimiAIKidsGrowth
+        run: |
+          rm -rf build/verify_ipa
+          mkdir -p build/verify_ipa
+          unzip -q build/MimiAIKidsGrowth-AdHoc.ipa -d build/verify_ipa
+          VERIFY_APP="build/verify_ipa/Payload/MimiAIKidsGrowth.app"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$VERIFY_APP/Info.plist")
+          EXEC_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$VERIFY_APP/Info.plist")
+          echo "CFBundleIdentifier: $BUNDLE_ID"
+          echo "CFBundleExecutable: $EXEC_NAME"
+          test "$BUNDLE_ID" = "com.mimikids.MimiAIKidsGrowth"
+          file "$VERIFY_APP/$EXEC_NAME"
+          ls -lh build/MimiAIKidsGrowth-AdHoc.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MimiAIKidsGrowth-AdHoc-IPA
+          path: ios/MimiAIKidsGrowth/build/MimiAIKidsGrowth-AdHoc.ipa
+          if-no-files-found: error
+          retention-days: 14
