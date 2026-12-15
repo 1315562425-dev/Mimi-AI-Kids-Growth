@@ -42,7 +42,35 @@ jobs:
             -project MimiAIKidsGrowth.xcodeproj \
             -scheme MimiAIKidsGrowth \
             -destination "platform=iOS Simulator,id=$DEST" \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Capture iOS Simulator Screenshot
+        working-directory: ios/MimiAIKidsGrowth
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -E "iPhone (16|15|14)" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          if [ -z "$DEST" ]; then
+            DEST=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          fi
+          xcrun simctl boot "$DEST" || true
+          xcrun simctl bootstatus "$DEST" -b
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphonesimulator/MimiAIKidsGrowth.app"
+          if [ -d "$APP_PATH" ]; then
+            xcrun simctl install "$DEST" "$APP_PATH"
+            xcrun simctl launch "$DEST" com.mimikids.MimiAIKidsGrowth
+            sleep 3
+            xcrun simctl io "$DEST" screenshot build/HomeView-Simulator.png
+            ls -lh build/HomeView-Simulator.png
+          fi
+
+      - name: Upload Simulator Screenshot
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Simulator-Screenshots
+          path: ios/MimiAIKidsGrowth/build/HomeView-Simulator.png
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Build Unsigned Release Archive (iphoneos / arm64)
         working-directory: ios/MimiAIKidsGrowth

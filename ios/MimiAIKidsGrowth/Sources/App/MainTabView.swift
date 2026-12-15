@@ -8,48 +8,90 @@ struct MainTabView: View {
         ZStack(alignment: .top) {
             TabView(selection: $appState.selectedTab) {
                 HomeView()
-                    .tabItem {
-                        Label(AppTab.home.title, systemImage: AppTab.home.systemImage)
-                    }
+                    .toolbar(.hidden, for: .tabBar)
                     .tag(AppTab.home)
 
                 RecordsTabView()
-                    .tabItem {
-                        Label(AppTab.records.title, systemImage: AppTab.records.systemImage)
-                    }
+                    .toolbar(.hidden, for: .tabBar)
                     .tag(AppTab.records)
 
                 AIGrowthTabView()
-                    .tabItem {
-                        Label(AppTab.aiGrowth.title, systemImage: AppTab.aiGrowth.systemImage)
-                    }
+                    .toolbar(.hidden, for: .tabBar)
                     .tag(AppTab.aiGrowth)
 
                 AlbumTabView()
-                    .tabItem {
-                        Label(AppTab.album.title, systemImage: AppTab.album.systemImage)
-                    }
+                    .toolbar(.hidden, for: .tabBar)
                     .tag(AppTab.album)
 
                 ProfileTabView()
-                    .tabItem {
-                        Label(AppTab.profile.title, systemImage: AppTab.profile.systemImage)
-                    }
+                    .toolbar(.hidden, for: .tabBar)
                     .tag(AppTab.profile)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                WarmTabBar(selectedTab: $appState.selectedTab)
             }
 
             if let toast = appState.toastMessage {
                 Text(toast)
                     .font(.subheadline.weight(.medium))
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 18)
                     .padding(.vertical, 10)
                     .background(.ultraThinMaterial)
+                    .background(MimiTheme.cardBackground.opacity(0.65))
                     .clipShape(Capsule())
-                    .shadow(radius: 6)
+                    .shadow(color: MimiTheme.warmShadow, radius: 10, x: 0, y: 4)
                     .padding(.top, 8)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .animation(.easeInOut(duration: 0.2), value: appState.toastMessage)
+    }
+}
+
+private struct WarmTabBar: View {
+    @Binding var selectedTab: AppTab
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(AppTab.allCases) { tab in
+                let isSelected = (selectedTab == tab)
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        selectedTab = tab
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.systemImage)
+                            .font(.system(size: 18, weight: isSelected ? .semibold : .regular))
+                        Text(tab.title)
+                            .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(isSelected ? MimiTheme.primary : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(isSelected ? MimiTheme.primarySoft : Color.clear)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background(
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                MimiTheme.background.opacity(0.72)
+            }
+            .ignoresSafeArea(edges: .bottom)
+        )
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(MimiTheme.warmShadow)
+                .frame(height: 0.5)
+        }
     }
 }
