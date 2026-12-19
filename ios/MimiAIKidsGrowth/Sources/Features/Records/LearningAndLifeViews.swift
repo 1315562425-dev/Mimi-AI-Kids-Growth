@@ -50,6 +50,7 @@ struct LearningGrowthView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        RecordMediaStripView(child: child, entityName: "LearningRecord", recordId: item.id)
                     }
                     .padding(.vertical, 4)
                 }
@@ -182,6 +183,7 @@ struct LifeEventsView: View {
                             Text("地点：\(place) · 参与：\(item.participants ?? "家人")")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
+                        RecordMediaStripView(child: child, entityName: "LifeEvent", recordId: item.id)
                     }
                     .padding(.vertical, 4)
                 }
@@ -310,6 +312,7 @@ struct MilestonesView: View {
                         if let detail = item.detail, !detail.isEmpty {
                             Text(detail).font(.subheadline)
                         }
+                        RecordMediaStripView(child: child, entityName: "MilestoneRecord", recordId: item.id)
                     }
                     .padding(.vertical, 4)
                 }

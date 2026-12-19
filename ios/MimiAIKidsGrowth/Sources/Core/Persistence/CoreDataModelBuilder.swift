@@ -3,7 +3,7 @@ import Foundation
 
 /// 编程式构建完整 32 实体 Core Data 模型，支持版本迁移与单元测试隔离
 enum CoreDataModelBuilder {
-    static let currentSchemaVersion: Int32 = 2
+    static let currentSchemaVersion: Int32 = 3
 
     static func buildModel() -> NSManagedObjectModel {
         let model = NSManagedObjectModel()
@@ -167,7 +167,11 @@ enum CoreDataModelBuilder {
             attr("isFavorite", .booleanAttributeType, defaultValue: false),
             attr("durationSeconds", .doubleAttributeType, defaultValue: 0.0),
             attr("fileSizeBytes", .integer64AttributeType, defaultValue: 0),
-            attr("ageMonthsAtCapture", .integer32AttributeType, defaultValue: 0)
+            attr("ageMonthsAtCapture", .integer32AttributeType, defaultValue: 0),
+            attr("growthStage", .stringAttributeType, optional: true),
+            attr("isCover", .booleanAttributeType, defaultValue: false),
+            attr("linkedRecordId", .UUIDAttributeType, optional: true),
+            attr("linkedRecordType", .stringAttributeType, optional: true)
         ])
 
         // 13. VoiceRecord

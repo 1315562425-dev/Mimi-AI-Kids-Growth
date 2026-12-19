@@ -54,6 +54,8 @@ struct GrowthDiaryView: View {
                         }
                         .font(.caption)
                         .foregroundStyle(.secondary)
+
+                        RecordMediaStripView(child: child, entityName: "GrowthDiary", recordId: item.id)
                     }
                     .padding(.vertical, 4)
                 }
@@ -91,6 +93,7 @@ private struct AddGrowthDiarySheet: View {
     @State private var weather = "晴"
     @State private var tags = ""
     @State private var eventDate = Date()
+    @State private var attachments: [PendingMediaAttachment] = []
 
     var body: some View {
         NavigationStack {
@@ -103,6 +106,7 @@ private struct AddGrowthDiarySheet: View {
                 Section("日记正文") {
                     TextEditor(text: $content).frame(minHeight: 140)
                 }
+                MediaAttachmentPickerSection(attachments: $attachments)
             }
             .navigationTitle("写成长日记")
             .navigationBarTitleDisplayMode(.inline)
@@ -130,6 +134,33 @@ private struct AddGrowthDiarySheet: View {
                         diary.weather = weather.isEmpty ? nil : weather
                         diary.tagsJSON = tags.isEmpty ? nil : tags
                         try? PersistenceController.shared.save(context: viewContext)
+
+                        for att in attachments {
+                            if att.mediaType == "photo", let img = att.image {
+                                _ = try? MediaService.importPhoto(
+                                    image: img,
+                                    rawData: att.rawData,
+                                    child: child,
+                                    title: diary.title,
+                                    captureDate: eventDate,
+                                    linkedEntity: "GrowthDiary",
+                                    linkedRecordId: diary.id,
+                                    context: viewContext
+                                )
+                            } else if att.mediaType == "video", let url = att.videoURL {
+                                _ = try? MediaService.importVideo(
+                                    from: url,
+                                    child: child,
+                                    title: diary.title,
+                                    captureDate: eventDate,
+                                    linkedEntity: "GrowthDiary",
+                                    linkedRecordId: diary.id,
+                                    context: viewContext
+                                )
+                                try? FileManager.default.removeItem(at: url)
+                            }
+                        }
+
                         appState.triggerRefresh()
                         dismiss()
                     }

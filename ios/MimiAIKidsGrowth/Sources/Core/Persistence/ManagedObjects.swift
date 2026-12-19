@@ -293,6 +293,10 @@ public final class MediaAsset: NSManagedObject, Identifiable {
     @NSManaged public var durationSeconds: Double
     @NSManaged public var fileSizeBytes: Int64
     @NSManaged public var ageMonthsAtCapture: Int32
+    @NSManaged public var growthStage: String?
+    @NSManaged public var isCover: Bool
+    @NSManaged public var linkedRecordId: UUID?
+    @NSManaged public var linkedRecordType: String?
 }
 
 // MARK: - 13. VoiceRecord

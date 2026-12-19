@@ -13,6 +13,7 @@ struct QuickRecordSheet: View {
     @State private var heightText: String = ""
     @State private var weightText: String = ""
     @State private var eventDate: Date = Date()
+    @State private var attachments: [PendingMediaAttachment] = []
 
     enum QuickType: String, CaseIterable, Identifiable {
         case diary = "成长日记"
@@ -50,6 +51,7 @@ struct QuickRecordSheet: View {
                         TextEditor(text: $content)
                             .frame(minHeight: 110)
                     }
+                    MediaAttachmentPickerSection(attachments: $attachments)
                 }
             }
             .navigationTitle("快捷记录")
@@ -67,6 +69,10 @@ struct QuickRecordSheet: View {
 
     private func saveQuickRecord() {
         let now = Date()
+        var targetEntity: String?
+        var targetId: UUID?
+        var mediaTitle = title
+
         switch selectedType {
         case .measurement:
             let h = Double(heightText) ?? 0
@@ -106,6 +112,9 @@ struct QuickRecordSheet: View {
             diary.schemaVersion = CoreDataModelBuilder.currentSchemaVersion
             diary.title = trimmed.isEmpty ? "日常记录" : trimmed
             diary.content = content
+            targetEntity = "GrowthDiary"
+            targetId = diary.id
+            mediaTitle = diary.title
 
         case .learning:
             let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -125,6 +134,9 @@ struct QuickRecordSheet: View {
             rec.category = "阅读"
             rec.title = trimmed
             rec.learningContent = content
+            targetEntity = "LearningRecord"
+            targetId = rec.id
+            mediaTitle = rec.title
 
         case .health:
             let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -144,6 +156,9 @@ struct QuickRecordSheet: View {
             rec.recordType = "日常健康"
             rec.title = trimmed
             rec.notes = content
+            targetEntity = "HealthRecord"
+            targetId = rec.id
+            mediaTitle = rec.title
 
         case .milestone:
             let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -165,10 +180,42 @@ struct QuickRecordSheet: View {
             rec.detail = content
             rec.isCustom = true
             rec.ageDescription = child.formattedAge
+            targetEntity = "MilestoneRecord"
+            targetId = rec.id
+            mediaTitle = rec.title
         }
 
         do {
             try PersistenceController.shared.save(context: viewContext)
+
+            if let targetEntity, let targetId {
+                for att in attachments {
+                    if att.mediaType == "photo", let img = att.image {
+                        _ = try? MediaService.importPhoto(
+                            image: img,
+                            rawData: att.rawData,
+                            child: child,
+                            title: mediaTitle,
+                            captureDate: eventDate,
+                            linkedEntity: targetEntity,
+                            linkedRecordId: targetId,
+                            context: viewContext
+                        )
+                    } else if att.mediaType == "video", let url = att.videoURL {
+                        _ = try? MediaService.importVideo(
+                            from: url,
+                            child: child,
+                            title: mediaTitle,
+                            captureDate: eventDate,
+                            linkedEntity: targetEntity,
+                            linkedRecordId: targetId,
+                            context: viewContext
+                        )
+                        try? FileManager.default.removeItem(at: url)
+                    }
+                }
+            }
+
             appState.triggerRefresh()
             appState.showToast("已保存\(selectedType.rawValue)")
             dismiss()

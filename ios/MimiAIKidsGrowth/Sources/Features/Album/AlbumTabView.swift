@@ -14,6 +14,36 @@ struct AlbumTabView: View {
                         .padding(.bottom, 2)
 
                     if let child = appState.activeChild {
+                        // 独立「成长影像」中心入口卡片
+                        NavigationLink {
+                            GrowthMediaCenterView(child: child)
+                        } label: {
+                            HStack(spacing: 14) {
+                                MimiIconBadge(
+                                    systemName: "photo.stack.fill",
+                                    tint: .white,
+                                    softBackground: MimiTheme.primary,
+                                    size: 48,
+                                    iconFontSize: 22,
+                                    cornerRadius: 15
+                                )
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("成长影像中心")
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(.primary)
+                                    Text("全部照片与视频 · 年月/成长阶段浏览 · 收藏与批量管理")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .mimiCard()
+                        }
+                        .buttonStyle(.plain)
+
                         // 顶部「影像与声音」三联视觉入口卡片
                         mediaTripletSection(child: child)
 
